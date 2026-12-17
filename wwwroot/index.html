@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My PC — Assistant Intelligent</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ef4444'/%3E%3Cpath fill='%23060913' fill-rule='evenodd' d='M11,14 H33 L43,24 V48 L33,58 H27 V86 H11 Z M20,27 H26 V45 H20 Z'/%3E%3Cpath fill='%23060913' d='M62,14 H77 L89,26 V41 H74 V28 H63 V72 H74 V59 H89 V74 L77,86 H62 L50,74 V26 Z'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg:#060913; --card:rgba(21,30,50,0.78); --card-hover:rgba(30,41,69,0.92);
+      --border:rgba(148,163,184,0.14); --text:#f1f5f9; --muted:#94a3b8;
+      --cyan:#ef4444; --indigo:#b91c1c; --emerald:#34d399; --amber:#fbbf24; --rose:#fb7185;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif; }
+    body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(239,68,68,0.13), transparent 36%),
+        radial-gradient(circle at 85% 85%, rgba(185,28,28,0.12), transparent 40%),
+        var(--bg);
+      color:var(--text); display:flex; height:100vh; overflow:hidden;
+    }
+    aside {
+      width:256px; background:rgba(9,13,24,0.86); backdrop-filter:blur(20px);
+      border-right:1px solid var(--border); padding:22px 14px;
+      display:flex; flex-direction:column; gap:6px; flex-shrink:0;
+    }
+    .brand { display:flex; align-items:center; gap:12px; padding:4px 10px 18px; border-bottom:1px solid var(--border); margin-bottom:10px; }
+    .brand-logo {
+      width:40px; height:40px; border-radius:12px;
+      background:linear-gradient(135deg, var(--cyan), var(--indigo));
+      display:grid; place-items:center; color:#060913; font-weight:900; font-size:13px;
+      box-shadow:0 6px 20px rgba(239,68,68,0.35);
+    }
+    .brand h1 { font-size:18px; font-weight:700; } .brand span { font-size:11px; color:var(--muted); display:block; }
+    .nav-btn {
+      position:relative; display:flex; align-items:center; gap:12px; width:100%; padding:11px 14px;
+      border:1px solid transparent; border-radius:12px; background:transparent; color:var(--muted);
+      font-size:14px; font-weight:500; cursor:pointer; text-align:left; transition:all .2s ease;
+    }
+    .nav-btn svg { width:18px; height:18px; flex-shrink:0; opacity:.8; }
+    .nav-btn:hover { background:rgba(255,255,255,0.04); color:var(--text); }
+    .nav-btn.active {
+      background:linear-gradient(90deg, rgba(239,68,68,0.16), rgba(185,28,28,0.06));
+      border-color:rgba(239,68,68,0.28); color:#fff; font-weight:600;
+    }
+    .nav-btn.active svg { color:var(--cyan); opacity:1; }
+    .nav-btn.active::before {
+      content:''; position:absolute; left:0; top:22%; height:56%; width:3px;
+      background:var(--cyan); border-radius:0 4px 4px 0; box-shadow:0 0 10px var(--cyan);
+    }
+    .sidebar-footer {
+      margin-top:auto; padding:14px; background:var(--card); border-radius:14px;
+      border:1px solid var(--border); font-size:12px; color:var(--muted); line-height:1.45;
+    }
+    main { flex:1; padding:26px 34px; overflow-y:auto; }
+    main::-webkit-scrollbar { width:8px; }
+    main::-webkit-scrollbar-thumb { background:rgba(148,163,184,0.2); border-radius:99px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+    .live-pill {
+      display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:99px;
+      background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.25);
+      color:var(--emerald); font-size:12px; font-weight:600;
+    }
+    .dot { width:8px; height:8px; border-radius:50%; background:var(--emerald); box-shadow:0 0 10px var(--emerald); animation:pulse 1.8s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.45;transform:scale(.85);} }
+    .section { display:none; animation:fadeUp .24s ease; }
+    .section.active { display:block; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+    .page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; gap:14px; flex-wrap:wrap; }
+    .page-header h2 { font-size:25px; font-weight:700; } .page-header p { color:var(--muted); font-size:14px; margin-top:4px; }
+    .grid { display:grid; gap:16px; }
+    .grid-2 { grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); }
+    .grid-3 { grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
+    .grid-4 { grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+    .card {
+      background:var(--card); backdrop-filter:blur(14px);
+      border:1px solid var(--border); border-radius:18px; padding:20px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.25); transition:border-color .2s;
+    }
+    .card:hover { border-color:rgba(148,163,184,0.28); }
+    .card-title { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; font-weight:700; margin-bottom:10px; }
+    .big-val { font-size:28px; font-weight:800; font-variant-numeric:tabular-nums; }
+    .sub-val { font-size:13px; color:var(--muted); margin-top:5px; word-break:break-word; }
+    .hero-card {
+      background:linear-gradient(135deg, rgba(239,68,68,0.14), rgba(185,28,28,0.12));
+      border:1px solid rgba(239,68,68,0.28); border-radius:18px; padding:20px 24px;
+      display:flex; justify-content:space-between; align-items:center; gap:18px; margin-bottom:18px; flex-wrap:wrap;
+    }
+    .gauge-card { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+    .ring-wrap { position:relative; width:74px; height:74px; flex-shrink:0; }
+    .ring-wrap svg { width:74px; height:74px; transform:rotate(-90deg); }
+    .ring-bg { fill:none; stroke:rgba(148,163,184,0.14); stroke-width:7; }
+    .ring-fg { fill:none; stroke:var(--cyan); stroke-width:7; stroke-linecap:round; transition:stroke-dashoffset .5s ease, stroke .3s; }
+    .ring-center { position:absolute; inset:0; display:grid; place-items:center; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
+    .progress-wrap { height:8px; background:rgba(6,9,19,0.8); border-radius:99px; overflow:hidden; margin-top:10px; }
+    .progress-bar { height:100%; border-radius:99px; background:linear-gradient(90deg, var(--cyan), var(--indigo)); box-shadow:0 0 10px rgba(239,68,68,0.45); transition:width .4s ease; }
+    .badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:99px; font-size:11px; font-weight:700; }
+    .badge-green { background:rgba(52,211,153,0.15); color:var(--emerald); border:1px solid rgba(52,211,153,0.28); }
+    .badge-yellow { background:rgba(251,191,36,0.15); color:var(--amber); border:1px solid rgba(251,191,36,0.28); }
+    .badge-red { background:rgba(251,113,133,0.15); color:var(--rose); border:1px solid rgba(251,113,133,0.28); }
+    .badge-blue { background:rgba(239,68,68,0.15); color:var(--cyan); border:1px solid rgba(239,68,68,0.28); }
+    .btn {
+      padding:10px 16px; border-radius:11px; border:1px solid var(--border);
+      background:rgba(255,255,255,0.04); color:var(--text); font-size:13px; font-weight:600; cursor:pointer; transition:all .18s ease;
+    }
+    .btn:hover { background:rgba(239,68,68,0.12); border-color:var(--cyan); color:#fff; }
+    .btn-primary { background:linear-gradient(135deg, var(--cyan), var(--indigo)); color:#ffffff; border:none; box-shadow:0 6px 18px rgba(239,68,68,0.28); }
+    .btn-primary:hover { transform:translateY(-1px); opacity:.95; color:#ffffff; }
+    .list-item { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:13px 0; border-bottom:1px solid var(--border); }
+    .list-item:last-child { border-bottom:none; }
+    .issue-card { border-left:4px solid var(--cyan); margin-bottom:14px; }
+    .issue-card.critical { border-left-color:var(--rose); }
+    .issue-card.warning { border-left-color:var(--amber); }
+    .issue-card.ok { border-left-color:var(--emerald); }
+    .issue-card h3 { font-size:16px; margin-bottom:6px; }
+    .issue-card p { font-size:14px; color:var(--muted); line-height:1.55; margin-bottom:10px; }
+    .issue-sol { font-size:13px; color:var(--text); background:rgba(6,9,19,0.65); border:1px solid var(--border); padding:11px 14px; border-radius:11px; line-height:1.5; }
+    .search-box { width:100%; max-width:340px; padding:11px 15px; border-radius:12px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:14px; outline:none; }
+    .search-box:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(239,68,68,0.15); }
+    .banner-info { background:rgba(239,68,68,0.09); border:1px solid rgba(239,68,68,0.25); padding:13px 16px; border-radius:14px; margin-bottom:18px; font-size:13px; line-height:1.5; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <div class="brand-logo"><svg viewBox="0 0 100 100" width="26" height="26" fill="#060913" fill-rule="evenodd" xmlns="http://www.w3.org/2000/svg"><path d="M11,14 H33 L43,24 V48 L33,58 H27 V86 H11 Z M20,27 H26 V45 H20 Z"/><path d="M62,14 H77 L89,26 V41 H74 V28 H63 V72 H74 V59 H89 V74 L77,86 H62 L50,74 V26 Z"/></svg></div>
+      <div><h1>My PC</h1><span>Assistant Windows</span></div>
+    </div>
+    <button class="nav-btn active" onclick="showTab('health',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>PC Health</button>
+    <button class="nav-btn" onclick="showTab('scanner',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>PC Scanner</button>
+    <button class="nav-btn" onclick="showTab('smartfix',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Smart Fix</button>
+    <button class="nav-btn" onclick="showTab('storage',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>Stockage</button>
+    <button class="nav-btn" onclick="showTab('games',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>Bibliothèque</button>
+    <div class="sidebar-footer" id="adminStatus">Vérification...</div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="live-pill"><span class="dot"></span> Surveillance en direct</div>
+      <span class="badge badge-blue" id="uptimeBadge">Allumé depuis --</span>
+    </div>
+
+    <section id="tab-health" class="section active">
+      <div class="hero-card">
+        <div>
+          <div class="card-title" style="margin-bottom:4px;">État global du système</div>
+          <h2 id="healthHeadline" style="font-size:22px;">Analyse de ton PC...</h2>
+          <p id="healthSubline" style="color:var(--muted);font-size:13px;margin-top:4px;">Les mesures se mettent à jour toutes les 2 secondes.</p>
+        </div>
+        <div style="text-align:right;">
+          <div class="card-title" style="margin-bottom:2px;">Score Santé</div>
+          <div id="healthScore" class="big-val" style="color:var(--emerald);">--/100</div>
+        </div>
+      </div>
+
+      <div id="adminWarning" class="banner-info" style="display:none;">
+        💡 <strong>Astuce :</strong> Lance PowerShell en tant qu'<strong>Administrateur</strong> pour lire les températures exactes.
+      </div>
+
+      <div class="grid grid-4" style="margin-bottom:18px;">
+        <div class="card gauge-card">
+          <div><div class="card-title">Charge CPU</div><div class="big-val" id="hCpuLoad">--%</div><div class="sub-val">Processeur</div></div>
+          <div class="ring-wrap"><svg viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="32"/><circle id="ringCpu" class="ring-fg" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="201"/></svg><div class="ring-center" id="ringCpuTxt">--</div></div>
+        </div>
+        <div class="card gauge-card">
+          <div><div class="card-title">Temp. CPU</div><div class="big-val" id="hCpuTemp">-- °C</div><div class="sub-val" id="hCpuTempNote">En attente</div></div>
+          <div class="ring-wrap"><svg viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="32"/><circle id="ringTemp" class="ring-fg" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="201"/></svg><div class="ring-center" id="ringTempTxt">--</div></div>
+        </div>
+        <div class="card gauge-card">
+          <div><div class="card-title">Mémoire RAM</div><div class="big-val" id="hRam">--%</div><div class="sub-val" id="hRamSub">-- / -- Go</div></div>
+          <div class="ring-wrap"><svg viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="32"/><circle id="ringRam" class="ring-fg" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="201"/></svg><div class="ring-center" id="ringRamTxt">--</div></div>
+        </div>
+        <div class="card gauge-card">
+          <div><div class="card-title">GPU</div><div class="big-val" id="hGpuTemp">-- °C</div><div class="sub-val" id="hGpuLoad">Charge : --</div></div>
+          <div class="ring-wrap"><svg viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="32"/><circle id="ringGpu" class="ring-fg" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="201"/></svg><div class="ring-center" id="ringGpuTxt">--</div></div>
+        </div>
+      </div>
+
+      <div class="card"><div class="card-title">Applications qui utilisent le plus de mémoire RAM en ce moment</div><div id="topProcsList">Chargement...</div></div>
+    </section>
+
+    <section id="tab-scanner" class="section">
+      <div class="page-header"><div><h2>PC Scanner</h2><p>Tout ce qu'il y a dans ton ordinateur, expliqué simplement</p></div><button class="btn" onclick="loadScanner()">Actualiser</button></div>
+      <div class="hero-card" id="profileSummary">Analyse des composants en cours...</div>
+      <div class="grid grid-2" id="scannerCards"></div>
+    </section>
+
+    <section id="tab-smartfix" class="section">
+      <div class="page-header"><div><h2>Smart Fix</h2><p>Diagnostic clair des problèmes et solutions rapides</p></div><button class="btn btn-primary" onclick="loadSmartFix()">Relancer l'analyse</button></div>
+      <div id="smartFixList">Analyse en cours...</div>
+    </section>
+
+    <section id="tab-storage" class="section">
+      <div class="page-header"><div><h2>Gestion du Stockage</h2><p>Visualise où part l'espace libre de ton PC</p></div><button class="btn btn-primary" onclick="loadStorage()">Scanner mes dossiers</button></div>
+      <div class="grid grid-3" id="storageCats" style="margin-bottom:18px;"></div>
+      <div class="card"><div class="card-title">Top 15 des fichiers volumineux (&gt; 50 Mo)</div><div id="storageFiles">Scan en cours...</div></div>
+    </section>
+
+    <section id="tab-games" class="section">
+      <div class="page-header"><div><h2>Bibliothèque de Jeux</h2><p>Jeux détectés localement sur Steam et Epic Games</p></div><button class="btn" onclick="loadGames()">Rescanner</button></div>
+      <div class="grid grid-3" id="gamesGrid">Scan en cours...</div>
+    </section>
+
+    </main>
+
+  <script>
+    const loadedTabs = {};
+    window._savedPaths = [];
+    window._launchUris = [];
+    const CIRC = 201;
+
+    function setRing(id, txtId, pct, label, warnAt=80, critAt=90) {
+      const el = document.getElementById(id);
+      const tx = document.getElementById(txtId);
+      const v = Math.max(0, Math.min(100, pct || 0));
+      el.style.strokeDashoffset = CIRC - (CIRC * v / 100);
+      el.style.stroke = v >= critAt ? 'var(--rose)' : v >= warnAt ? 'var(--amber)' : 'var(--cyan)';
+      tx.textContent = label;
+    }
+
+    function showTab(name, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+      if (!loadedTabs[name]) {
+        loadedTabs[name] = true;
+        if (name === 'scanner') loadScanner();
+        if (name === 'smartfix') loadSmartFix();
+        if (name === 'storage') loadStorage();
+        if (name === 'games') loadGames();
+      }
+    }
+
+    async function refreshHealth() {
+      try {
+        const d = await (await fetch('/api/health')).json();
+        document.getElementById('hCpuLoad').textContent = d.cpuLoad + '%';
+        setRing('ringCpu', 'ringCpuTxt', d.cpuLoad, Math.round(d.cpuLoad) + '%');
+        document.getElementById('hRam').textContent = d.ramPercent + '%';
+        document.getElementById('hRamSub').textContent = `${d.ramUsedGb} / ${d.ramTotalGb} Go`;
+        setRing('ringRam', 'ringRamTxt', d.ramPercent, Math.round(d.ramPercent) + '%');
+        document.getElementById('uptimeBadge').textContent = 'Allumé depuis ' + d.uptime;
+        if (d.cpuTemp !== null) {
+          document.getElementById('hCpuTemp').textContent = d.cpuTemp + ' °C';
+          document.getElementById('hCpuTempNote').textContent = d.cpuTemp > 85 ? '⚠️ Température élevée' : '✅ Température normale';
+          setRing('ringTemp', 'ringTempTxt', d.cpuTemp, Math.round(d.cpuTemp) + '°', 75, 86);
+        } else {
+          document.getElementById('hCpuTemp').textContent = 'N/D';
+          document.getElementById('hCpuTempNote').textContent = d.isAdmin ? 'Capteur indisponible' : 'Mode Admin requis';
+          setRing('ringTemp', 'ringTempTxt', 0, '--');
+        }
+        document.getElementById('hGpuTemp').textContent = d.gpuTemp !== null ? d.gpuTemp + ' °C' : 'N/D';
+        document.getElementById('hGpuLoad').textContent = 'Charge : ' + (d.gpuLoad !== null ? d.gpuLoad + '%' : 'N/D');
+        setRing('ringGpu', 'ringGpuTxt', d.gpuLoad ?? 0, d.gpuLoad !== null ? Math.round(d.gpuLoad) + '%' : '--');
+
+        let score = 100;
+        if (d.ramPercent > 85) score -= 20; else if (d.ramPercent > 70) score -= 8;
+        if (d.cpuLoad > 85) score -= 15;
+        if (d.cpuTemp > 85 || d.gpuTemp > 85) score -= 25;
+        score = Math.max(25, score);
+        const sEl = document.getElementById('healthScore');
+        sEl.textContent = score + '/100';
+        sEl.style.color = score >= 80 ? 'var(--emerald)' : score >= 60 ? 'var(--amber)' : 'var(--rose)';
+        document.getElementById('healthHeadline').textContent = score >= 80 ? 'Ton PC est fluide et stable' : score >= 60 ? 'Ton PC est un peu chargé' : 'Attention : forte charge ou chauffe';
+
+        document.getElementById('adminWarning').style.display = (!d.isAdmin && d.cpuTemp === null) ? 'block' : 'none';
+        document.getElementById('adminStatus').innerHTML = d.isAdmin
+          ? '<span class="badge badge-green">● Mode Administrateur</span><br><br>Accès complet aux capteurs activé.'
+          : '<span class="badge badge-yellow">● Mode Standard</span><br><br>Certaines sondes sont masquées.';
+
+        const maxRam = Math.max(...d.topProcesses.map(x => x.ramMb), 1);
+        document.getElementById('topProcsList').innerHTML = d.topProcesses.map(p => `
+          <div class="list-item" style="flex-direction:column;align-items:stretch;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${p.name}</strong><span class="badge badge-blue">${p.ramMb} Mo</span></div>
+            <div class="progress-wrap" style="margin-top:0;height:5px;"><div class="progress-bar" style="width:${Math.round(p.ramMb/maxRam*100)}%"></div></div>
+          </div>`).join('');
+      } catch (e) {}
+    }
+
+    async function loadScanner() {
+      const d = await (await fetch('/api/scanner')).json();
+      document.getElementById('profileSummary').innerHTML = `<div><div class="card-title">Profil de ${d.pcName}</div><div style="font-size:15px;font-weight:600;line-height:1.5;">${d.profileSummary}</div></div>`;
+      document.getElementById('scannerCards').innerHTML = `
+        <div class="card"><div class="card-title">Processeur (CPU)</div><div style="font-size:18px;font-weight:700">${d.cpu.name}</div><div class="sub-val">${d.cpu.cores} cœurs / ${d.cpu.threads} threads • ${d.cpu.maxClockMhz} MHz</div></div>
+        <div class="card"><div class="card-title">Carte Graphique (GPU)</div><div style="font-size:18px;font-weight:700">${d.gpu.name}</div><div class="sub-val">Mémoire vidéo (VRAM) : ${d.gpu.vramGb} Go</div></div>
+        <div class="card"><div class="card-title">Mémoire &amp; Système</div><div style="font-size:18px;font-weight:700">${d.ram.totalGb} Go RAM ${d.ram.speedMhz ? '(' + d.ram.speedMhz + ' MHz)' : ''}</div><div class="sub-val">${d.os} • ${d.motherboard}</div></div>
+        <div class="card"><div class="card-title">Disques de stockage</div>${d.disks.map(dk => `
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:14px;"><strong>${dk.name} (${dk.label})</strong><span>${dk.freeGb} Go libres / ${dk.totalGb} Go</span></div>
+            <div class="progress-wrap" style="margin-top:6px;"><div class="progress-bar" style="width:${dk.usedPercent}%"></div></div>
+          </div>`).join('')}</div>`;
+    }
+
+    async function loadSmartFix() {
+      const box = document.getElementById('smartFixList');
+      box.innerHTML = '<div class="card">Analyse du système en cours...</div>';
+      const d = await (await fetch('/api/smartfix')).json();
+      box.innerHTML = d.issues.map(i => `
+        <div class="card issue-card ${i.severity}">
+          <h3>${i.title}</h3><p>${i.explanation}</p>
+          <div class="issue-sol"><strong>💡 Solution :</strong> ${i.solution}</div>
+          ${i.actionType !== 'none' ? `<div style="margin-top:12px;"><button class="btn btn-primary" onclick="runSmartAction('${i.actionType}')">${i.actionLabel}</button></div>` : ''}
+        </div>`).join('');
+    }
+
+    async function runSmartAction(type) {
+      if (type === 'clean-temp') {
+        const d = await (await fetch('/api/smartfix/clean-temp', { method:'POST' })).json();
+        alert(`Nettoyage terminé ! ${d.deletedFiles} fichiers supprimés (${d.freedMb} Mo libérés).`);
+        loadSmartFix();
+      } else if (type === 'open-startup') {
+        await fetch('/api/smartfix/open-startup', { method:'POST' });
+      } else if (type === 'goto-storage') {
+        document.querySelectorAll('.nav-btn')[3].click();
+      } else if (type === 'goto-health') {
+        document.querySelectorAll('.nav-btn')[0].click();
+      }
+    }
+
+    async function loadStorage() {
+      document.getElementById('storageFiles').innerHTML = 'Scan en cours...';
+      const d = await (await fetch('/api/storage')).json();
+      window._savedPaths = [];
+      document.getElementById('storageCats').innerHTML = d.categories.map(c => {
+        const idx = window._savedPaths.push(c.path) - 1;
+        return `<div class="card"><div class="card-title">${c.label}</div><div class="big-val">${c.sizeGb >= 1 ? c.sizeGb + ' Go' : c.sizeMb + ' Mo'}</div><div style="margin-top:12px;"><button class="btn" onclick="openSavedPath(${idx})">Ouvrir le dossier</button></div></div>`;
+      }).join('');
+      document.getElementById('storageFiles').innerHTML = d.topFiles.length === 0
+        ? '<p class="sub-val">Aucun fichier de plus de 50 Mo trouvé.</p>'
+        : d.topFiles.map(f => {
+            const idx = window._savedPaths.push(f.path) - 1;
+            return `<div class="list-item"><div><strong>${f.name}</strong><div class="sub-val">${f.path} • ${f.lastUsed}</div></div><div style="display:flex;align-items:center;gap:10px;flex-shrink:0;"><span class="badge badge-yellow">${f.sizeGb >= 1 ? f.sizeGb + ' Go' : f.sizeMb + ' Mo'}</span><button class="btn" onclick="openSavedPath(${idx})">Localiser</button></div></div>`;
+          }).join('');
+    }
+
+    async function openSavedPath(idx) {
+      await fetch('/api/open-folder', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ path:window._savedPaths[idx] }) });
+    }
+
+    async function loadGames() {
+      const d = await (await fetch('/api/games')).json();
+      const grid = document.getElementById('gamesGrid');
+      window._launchUris = [];
+      if (d.games.length === 0) { grid.innerHTML = '<div class="card">Aucun jeu Steam ou Epic détecté sur ce PC.</div>'; return; }
+      grid.innerHTML = d.games.map(g => {
+        const idx = window._launchUris.push(g.launchUri) - 1;
+        return `<div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div><span class="badge badge-blue">${g.platform}</span><h3 style="margin-top:10px;font-size:17px;">${g.name}</h3><div class="sub-val">${g.sizeGb > 0 ? g.sizeGb + ' Go sur le disque' : 'Taille inconnue'}</div></div>
+          <button class="btn btn-primary" onclick="launchGameByIdx(${idx})">▶ Lancer le jeu</button></div>`;
+      }).join('');
+    }
+
+    async function launchGameByIdx(idx) {
+      await fetch('/api/games/launch', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ uri:window._launchUris[idx] }) });
+    }
+
+        refreshHealth();
+    setInterval(refreshHealth, 2000);
+  </script>
+</body>
+</html>
